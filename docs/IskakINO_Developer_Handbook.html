@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>IskakINO Developer Handbook & Architecture Guide</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500;600&display=swap');
+
+        @page {
+            size: A4;
+            margin: 18mm 15mm 18mm 15mm;
+            @bottom-right {
+                content: counter(page);
+                font-family: 'Plus Jakarta Sans', sans-serif;
+                font-size: 8pt;
+                color: #64748b;
+            }
+            @bottom-left {
+                content: "IskakINO Developer Handbook — v1.1.0+";
+                font-family: 'Plus Jakarta Sans', sans-serif;
+                font-size: 8pt;
+                color: #64748b;
+            }
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            color: #1e293b;
+            background: #ffffff;
+            line-height: 1.55;
+            font-size: 9.5pt;
+        }
+
+        .page-break {
+            page-break-before: always;
+        }
+
+        .avoid-break {
+            page-break-inside: avoid;
+        }
+
+        /* Cover Page */
+        .cover {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            background: linear-gradient(145deg, #0f172a 0%, #1e1b4b 50%, #312e81 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 12px;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .cover::before {
+            content: "";
+            position: absolute;
+            top: -100px;
+            right: -100px;
+            width: 350px;
+            height: 350px;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.35) 0%, rgba(99, 102, 241, 0) 70%);
+            border-radius: 50%;
+        }
+
+        .cover-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .badge-cover {
+            background: rgba(99, 102, 241, 0.3);
+            border: 1px solid rgba(165, 180, 252, 0.4);
+            color: #e0e7ff;
+            font-size: 8.5pt;
+            font-weight: 600;
+            padding: 4px 12px;
+            border-radius: 20px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .cover-title-box {
+            margin: auto 0;
+        }
+
+        .cover-title {
+            font-size: 32pt;
+            font-weight: 800;
+            letter-spacing: -1px;
+            line-height: 1.15;
+            background: linear-gradient(to right, #ffffff, #c7d2fe, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 12px;
+        }
+
+        .cover-subtitle {
+            font-size: 13pt;
+            color: #cbd5e1;
+            font-weight: 400;
+            max-width: 520px;
+            line-height: 1.4;
+            margin-bottom: 24px;
+        }
+
+        .cover-meta {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            padding-top: 24px;
+            border-top: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .meta-item h4 {
+            font-size: 7.5pt;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #94a3b8;
+            margin-bottom: 4px;
+        }
+
+        .meta-item p {
+            font-size: 9.5pt;
+            font-weight: 600;
+            color: #f8fafc;
+        }
+
+        /* Typography & Headers */
+        h1 {
+            font-size: 18pt;
+            font-weight: 800;
+            color: #0f172a;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 6px;
+            margin-top: 20px;
+            margin-bottom: 12px;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        h2 {
+            font-size: 13pt;
+            font-weight: 700;
+            color: #1e293b;
+            margin-top: 16px;
+            margin-bottom: 8px;
+            letter-spacing: -0.3px;
+        }
+
+        h3 {
+            font-size: 10.5pt;
+            font-weight: 600;
+            color: #334155;
+            margin-top: 12px;
+            margin-bottom: 6px;
+        }
+
+        p {
+            margin-bottom: 8px;
+            color: #334155;
+        }
+
+        /* Callout Box */
+        .callout {
+            background: #f8fafc;
+            border-left: 4px solid #6366f1;
+            padding: 10px 14px;
+            border-radius: 0 8px 8px 0;
+            margin: 10px 0;
+            font-size: 9pt;
+        }
+
+        .callout.tip {
+            border-color: #10b981;
+            background: #f0fdf4;
+        }
+
+        .callout.warn {
+            border-color: #f59e0b;
+            background: #fffbeb;
+        }
+
+        /* Code Block */
+        pre {
+            background: #0f172a;
+            color: #f8fafc;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-family: 'Fira Code', monospace;
+            font-size: 8pt;
+            line-height: 1.45;
+            overflow-x: auto;
+            margin: 10px 0;
+            border: 1px solid #1e293b;
+        }
+
+        code {
+            font-family: 'Fira Code', monospace;
+            background: #f1f5f9;
+            color: #4338ca;
+            padding: 1.5px 5px;
+            border-radius: 4px;
+            font-size: 8.5pt;
+        }
+
+        pre code {
+            background: none;
+            color: inherit;
+            padding: 0;
+        }
+
+        /* Grid Cards */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin: 12px 0;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+            margin: 12px 0;
+        }
+
+        .card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 6px;
+        }
+
+        .card-title {
+            font-size: 10pt;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .tag {
+            font-size: 7pt;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 4px;
+            text-transform: uppercase;
+        }
+
+        .tag-universal { background: #dbeafe; color: #1e40af; }
+        .tag-esp32 { background: #fee2e2; color: #991b1b; }
+        .tag-wifi { background: #fef3c7; color: #92400e; }
+        .tag-avr { background: #e0e7ff; color: #3730a3; }
+
+        /* Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 12px 0;
+            font-size: 8.5pt;
+        }
+
+        th {
+            background: #f1f5f9;
+            color: #334155;
+            font-weight: 700;
+            text-align: left;
+            padding: 8px 10px;
+            border: 1px solid #cbd5e1;
+        }
+
+        td {
+            padding: 7px 10px;
+            border: 1px solid #e2e8f0;
+            color: #334155;
+        }
+
+        tr:nth-child(even) td {
+            background: #f8fafc;
+        }
+
+        .syntax-keyword { color: #f43f5e; font-weight: 600; }
+        .syntax-type { color: #38bdf8; }
+        .syntax-string { color: #a3e635; }
+        .syntax-comment { color: #64748b; font-style: italic; }
+        .syntax-func { color: #fbbf24; }
+    </style>
+</head>
+<body>
+
+    <!-- COVER PAGE -->
+    <div class="cover">
+        <div class="cover-header">
+            <div class="badge-cover">Unified Embedded Framework</div>
+            <div class="badge-cover">v1.1.0 Release Specification</div>
+        </div>
+
+        <div class="cover-title-box">
+            <div class="cover-title">IskakINO<br>Developer Handbook</div>
+            <div class="cover-subtitle">
+                Panduan komprehensif arsitektur, API referensi, manajemen kernel, dan optimalisasi pustaka embedded terpadu untuk platform AVR, ESP8266, dan ESP32.
+            </div>
+        </div>
+
+        <div class="cover-meta">
+            <div class="meta-item">
+                <h4>Author & Architect</h4>
+                <p>Iskak Fatoni</p>
+            </div>
+            <div class="meta-item">
+                <h4>Target Platforms</h4>
+                <p>AVR · ESP8266 · ESP32</p>
+            </div>
+            <div class="meta-item">
+                <h4>Architecture Style</h4>
+                <p>Zero-Overhead / Pre-Compiled</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="page-break"></div>
+
+    <!-- CHAPTER 1: INTRO & ARCHITECTURE -->
+    <h1>🏛️ 1. Arsitektur & Filosofi Desain IskakINO</h1>
+    <p>
+        <strong>IskakINO</strong> dirancang sebagai ekosistem pustaka terpadu (<em>unified embedded library</em>) yang menggabungkan seluruh kebutuhan pengembangan mikroprosesor modern: mulai dari manipulasi register I/O berkecepatan tinggi, manajemen penyimpanan hybrid, grafis LCD/OLED, sensorik cerdas, hingga komunikasi IoT dan FreeRTOS Dual-Core.
+    </p>
+
+    <div class="grid-3 avoid-break">
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">⚡ Zero Overhead</span>
+            </div>
+            <p>Metode <em>Direct Register Access</em> dan <em>C++ Compile-time Templates</em> menghasilkan instruksi mesin atomik (1-cycle I/O) tanpa biaya runtime.</p>
+        </div>
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">🌐 Multi-Platform Guard</span>
+            </div>
+            <p>Satu file entry-point <code>#include &lt;IskakINO.h&gt;</code> otomatis menyesuaikan fitur sesuai chip target tanpa menyebabkan error kompilasi.</p>
+        </div>
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">🛡️ Memory Safety</span>
+            </div>
+            <p>Driver zero-dependency untuk JSON, MQTT, dan OLED yang tidak menggunakan alokasi heap dinamis berbahaya, mencegah fragmentasi RAM.</p>
+        </div>
+    </div>
+
+    <div class="callout tip avoid-break">
+        <strong>💡 Desain Modular & Kernel Opsional:</strong> Seluruh modul IskakINO dapat digunakan secara <em>standalone</em> (independen) ataupun didaftarkan ke <em>Kernel Terpusat</em> (<code>IskakINO.begin()</code> dan <code>IskakINO.update()</code>).
+    </div>
+
+    <!-- CHAPTER 2: CORE KERNEL & TASKCORE -->
+    <h1>⚙️ 2. Core Kernel, Scheduler & TaskCore</h1>
+    <p>
+        IskakINO mengusung arsitektur non-blocking berbasis <em>Cooperative Scheduler</em> pada level universal dan <em>FreeRTOS Dual-Core Task Management</em> khusus untuk platform ESP32.
+    </p>
+
+    <h2>2.1 Dual-Core FreeRTOS Manager (<code>IskakINO_TaskCore</code>)</h2>
+    <p>
+        Mendelegasikan komputasi berat (AI vision, snapshot kamera, WiFi telemetry) ke <strong>Core 0 (PRO_CPU)</strong> secara background, sehingga eksekusi <code>loop()</code> utama di <strong>Core 1 (APP_CPU)</strong> tetap 100% responsif tanpa jeda.
+    </p>
+
+    <pre class="avoid-break"><code><span class="syntax-keyword">#include</span> <span class="syntax-string">&lt;IskakINO.h&gt;</span>
+
+<span class="syntax-type">void</span> <span class="syntax-func">taskBackground</span>(<span class="syntax-type">void</span>* param) {
+    <span class="syntax-comment">// Loop berjalan di Core 0</span>
+    <span class="syntax-keyword">while</span>(<span class="syntax-keyword">true</span>) {
+        Serial.println(<span class="syntax-string">"Pemrosesan intensif di Core 0"</span>);
+        IskakINO_TaskCore::delayMs(1000);
+    }
+}
+
+<span class="syntax-type">void</span> <span class="syntax-func">setup</span>() {
+    Serial.begin(115200);
+    <span class="syntax-comment">// Jalankan task di Core 0 dengan stack 4096 bytes, priority 1</span>
+    IskakINO_TaskCore::runOnCore0(taskBackground, <span class="syntax-string">"BgTask"</span>, 4096, 1);
+}
+
+<span class="syntax-type">void</span> <span class="syntax-func">loop</span>() {
+    <span class="syntax-comment">// Loop utama berjalan mulus di Core 1</span>
+}</code></pre>
+
+    <div class="page-break"></div>
+
+    <!-- CHAPTER 3: DRIVER & PERIPHERAL MODULES -->
+    <h1>📦 3. Pustaka Modul & Driver Universal</h1>
+
+    <div class="grid-2 avoid-break">
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">IskakINO_ArduFast</span>
+                <span class="tag tag-universal">Universal</span>
+            </div>
+            <p><strong>FastPin&lt;Pin&gt;:</strong> Akses pin I/O langsung ke register port (PORT/PIN/DDR) setara instruksi assembly <code>sbi/cbi</code>.</p>
+        </div>
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">IskakINO_Storage</span>
+                <span class="tag tag-universal">Universal</span>
+            </div>
+            <p>Penyimpanan hybrid terpadu: EEPROM untuk AVR, Preferences (NVS) & LittleFS untuk ESP32/ESP8266 dengan enkripsi payload.</p>
+        </div>
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">IskakINO_OLED</span>
+                <span class="tag tag-universal">Universal</span>
+            </div>
+            <p>Driver SSD1306 & SH1106 I2C ultra-hemat RAM dengan fitur animasi teks, baris berjalan, dan ikon status bawaan.</p>
+        </div>
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">IskakINO_JSON</span>
+                <span class="tag tag-universal">Universal</span>
+            </div>
+            <p>Zero-dependency JSON Builder & Parser berbasis static buffer yang sangat aman dari memory leak dan hemat flash.</p>
+        </div>
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">IskakINO_PrayerTimes</span>
+                <span class="tag tag-universal">Universal</span>
+            </div>
+            <p>Kalkulator jadwal sholat astronomis presisi tinggi (Kemenag RI), konversi kalender Hijriah offline, dan kompas arah kiblat.</p>
+        </div>
+    </div>
+
+    <h2>3.1 Contoh Penerapan JSON & Storage Hybrid</h2>
+    <pre class="avoid-break"><code><span class="syntax-keyword">#include</span> <span class="syntax-string">&lt;IskakINO.h&gt;</span>
+
+<span class="syntax-type">void</span> <span class="syntax-func">setup</span>() {
+    Serial.begin(115200);
+
+    <span class="syntax-comment">// 1. Membangun Payload JSON</span>
+    IskakINO_JSON json;
+    json.beginObject();
+    json.add(<span class="syntax-string">"device"</span>, <span class="syntax-string">"Iskak-Node-01"</span>);
+    json.add(<span class="syntax-string">"temp"</span>, 28.75, 2);
+    json.add(<span class="syntax-string">"status"</span>, <span class="syntax-keyword">true</span>);
+    json.endObject();
+
+    Serial.print(<span class="syntax-string">"JSON Output: "</span>);
+    Serial.println(json.toString());
+
+    <span class="syntax-comment">// 2. Menyimpan Konfigurasi ke Storage Terenkripsi</span>
+    IskakINO_Storage storage;
+    storage.begin();
+    storage.putString(<span class="syntax-string">"last_payload"</span>, json.toString());
+}</code></pre>
+
+    <h2>3.2 Modul Sensor Terpadu (<code>IskakINO_Sensors</code>)</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Modul Sensor</th>
+                <th>Tipe Hardware</th>
+                <th>Fitur Unggulan</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>IskakINO_DHT</code></td>
+                <td>DHT11 / DHT22</td>
+                <td>Pengecekan checksum otomatis, non-blocking interval reading.</td>
+            </tr>
+            <tr>
+                <td><code>IskakINO_DS18B20</code></td>
+                <td>1-Wire Temperature</td>
+                <td>Deteksi parasite power, resolusi 9-12 bit, multi-drop sensor.</td>
+            </tr>
+            <tr>
+                <td><code>IskakINO_Ultrasonic</code></td>
+                <td>HC-SR04 / JSN-SR04T</td>
+                <td>Kalibrasi kecepatan suara vs suhu, auto-reject noise spike.</td>
+            </tr>
+            <tr>
+                <td><code>IskakINO_Filter</code></td>
+                <td>Kalman, EMA, Median</td>
+                <td>Peredam derau fluktuasi ADC sinyal analog real-time.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="page-break"></div>
+
+    <!-- CHAPTER 4: IOT & WIRELESS -->
+    <h1>🌐 4. Konektivitas IoT & Nirkabel (ESP32 & ESP8266)</h1>
+
+    <div class="grid-2 avoid-break">
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">IskakINO_WifiPortal</span>
+                <span class="tag tag-wifi">ESP32 / ESP8266</span>
+            </div>
+            <p>Captive Portal interaktif responsif untuk konfigurasi SSID/Password dan custom parameter lapangan tanpa flash ulang.</p>
+        </div>
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">IskakINO_MQTT</span>
+                <span class="tag tag-wifi">ESP32 / ESP8266</span>
+            </div>
+            <p>Client MQTT v3.1.1 ultra-ringan dengan auto-reconnect, keepalive ping, dan callback subscription.</p>
+        </div>
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">IskakINO_Telegram</span>
+                <span class="tag tag-wifi">ESP32 / ESP8266</span>
+            </div>
+            <p>Bot Telegram HTTPS notifier dan remote control command parser untuk smart home & alarm peringatan.</p>
+        </div>
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">IskakINO_Cam & BLE</span>
+                <span class="tag tag-esp32">ESP32 Only</span>
+            </div>
+            <p>Driver OV2640 kamera streaming frame JPEG via HTTP, dan terminal serial BLE GATT dua arah.</p>
+        </div>
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">IskakINO_WebSockets</span>
+                <span class="tag tag-wifi">ESP32 / ESP8266</span>
+            </div>
+            <p>Streaming data dua arah full-duplex super cepat (&lt;10ms latensi) untuk web dashboard interaktif & remote IoT.</p>
+        </div>
+    </div>
+
+    <h2>4.1 Contoh Telemetri IoT Lengkap (WiFi + FastNTP + MQTT)</h2>
+    <pre class="avoid-break"><code><span class="syntax-keyword">#include</span> <span class="syntax-string">&lt;IskakINO.h&gt;</span>
+
+IskakINO_WifiPortal portal;
+IskakINO_FastNTP    ntp;
+IskakINO_MQTT       mqtt;
+
+<span class="syntax-type">void</span> <span class="syntax-func">setup</span>() {
+    Serial.begin(115200);
+
+    <span class="syntax-comment">// Hubungkan WiFi via Portal</span>
+    portal.autoConnect(<span class="syntax-string">"IskakINO-AP"</span>);
+
+    <span class="syntax-comment">// Sinkronisasi Jam Presisi NTP</span>
+    ntp.begin();
+    ntp.update();
+
+    <span class="syntax-comment">// Hubungkan ke Broker MQTT</span>
+    mqtt.begin(<span class="syntax-string">"broker.hivemq.com"</span>, 1883);
+    mqtt.connect(<span class="syntax-string">"IskakNode1"</span>);
+    mqtt.publish(<span class="syntax-string">"iskakino/status"</span>, <span class="syntax-string">"ONLINE"</span>);
+}
+
+<span class="syntax-type">void</span> <span class="syntax-func">loop</span>() {
+    portal.process();
+    ntp.update();
+    mqtt.loop();
+}</code></pre>
+
+    <div class="page-break"></div>
+
+    <!-- CHAPTER 5: PRECOMPILED RELEASE ARCHITECTURE -->
+    <h1>🚀 5. Arsitektur Dual-Repository & Pre-Compiled Full</h1>
+    <p>
+        Untuk menjaga keamanan kode sumber internal, mempercepat waktu kompilasi sketch pengguna, dan memastikan kompatibilitas rilis, IskakINO menggunakan pendekatan <strong>Dual-Repository</strong>:
+    </p>
+
+    <div class="card avoid-break" style="margin: 14px 0;">
+        <div class="card-header">
+            <span class="card-title">🔒 IskakINO-Dev (Private Source Repository)</span>
+            <span class="tag tag-avr">Development</span>
+        </div>
+        <p>
+            Menampung seluruh source code lengkap (<code>.h</code> dan <code>.cpp</code>), automated builder script (<code>tools/build_precompiled.py</code>), serta GitHub Actions release pipeline.
+        </p>
+    </div>
+
+    <div class="card avoid-break" style="margin: 14px 0;">
+        <div class="card-header">
+            <span class="card-title">🌍 IskakINO (Public Pre-Compiled Distribution)</span>
+            <span class="tag tag-universal">Production Release</span>
+        </div>
+        <p>
+            Hanya berisi Public Headers (<code>.h</code>), contoh sketsa lengkap (<code>examples/</code>), dan file arsip biner statis terkompilasi (<code>libIskakINO.a</code>) untuk masing-masing chip:
+        </p>
+        <ul style="margin-left: 20px; font-size: 8.5pt; color: #475569; margin-top: 6px;">
+            <li><code>src/atmega328p/libIskakINO.a</code> & <code>src/avr/libIskakINO.a</code> (Arduino Uno / Nano)</li>
+            <li><code>src/esp8266/libIskakINO.a</code> (NodeMCU v2 / ESP-12E)</li>
+            <li><code>src/esp32/libIskakINO.a</code> (ESP32 Dev Module / WROOM)</li>
+        </ul>
+    </div>
+
+    <h2>5.1 Konfigurasi <code>library.properties</code> Pre-Compiled</h2>
+    <pre class="avoid-break"><code>name=IskakINO
+version=1.1.0
+author=Iskak Fatoni
+maintainer=Iskak Fatoni
+sentence=Unified IskakINO ecosystem: fast GPIO, hybrid storage, LCD/OLED, WiFi portal, NTP, MQTT, Telegram, RTC, sensors suite, JSON, BLE, TaskCore, voice & shield (Pre-Compiled).
+architectures=avr,esp8266,esp32
+includes=IskakINO.h
+dot_a_linkage=true
+precompiled=full
+ldflags=-lIskakINO</code></pre>
+
+    <div class="callout tip avoid-break">
+        <strong>⚡ Keuntungan Pengguna Akhir:</strong> Waktu kompilasi sketch di Arduino IDE menjadi <strong>hingga 5x lebih cepat</strong> karena tidak perlu mengompilasi ulang puluhan file C++ setiap kali melakukan verifikasi program.
+    </div>
+
+    <!-- CHAPTER 6: BEST PRACTICES -->
+    <h1>📌 6. Rekomendasi & Best Practices Pengembang</h1>
+    <ul style="margin-left: 20px; font-size: 9pt; color: #334155; line-height: 1.8;">
+        <li><strong>Gunakan FastPin untuk Sinyal Frekuensi Tinggi:</strong> Hindari <code>digitalWrite()</code> di dalam loop timing kritis seperti sinyal bit-bang dan pulsa motor. Gunakan <code>FastPin&lt;PIN&gt;::high()</code> / <code>low()</code>.</li>
+        <li><strong>Hindari <code>delay()</code> Blocking:</strong> Manfaatkan <code>IskakINO_Scheduler</code> atau timer berbasis <code>millis()</code> agar pemrosesan WiFi, MQTT, dan sensor tetap sinkron.</li>
+        <li><strong>Delegasikan Tugas Berat ke Core 0 di ESP32:</strong> Gunakan <code>IskakINO_TaskCore::runOnCore0()</code> untuk rendering grafik berat, pembacaan kamera, atau streaming data.</li>
+    </ul>
+
+</body>
+</html>
